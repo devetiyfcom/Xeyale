@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xəyalə — ad günü dəvətnaməsi</title>
+<meta name="claude:search" content="Bənövşəyi rəngli interaktiv ad günü dəvətnaməsi. Kəpənəyə toxunduqda kəpənək uçur və dəvətnamə açılır; salxım çiçəklər altında ad və yaş, kristal kəpənəyə toxunduqda kəpənəklər uçur və təqvim ilə geri sayım görünür. Məkan, qonaq mesajı və təşəkkür bölmələri var. Digital birthday invitation, purple butterflies, wisteria and crystal butterflies.">
+<meta property="og:title" content="Xəyalə — ad günü">
+<meta property="og:description" content="Ad günümə dəvətlisiniz! 24.12.2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* Bənövşəyi zərif palitra: açıq lavanda fon, tünd bənövşəyi mətn, yumşaq qızılı vurğu */
+:root{--bg:#fbf7fe;--bg2:#f3eafa;--ink:#4a2a6b;--soft:#7a5a9a;--accent:#8a5cc0;--deep:#5b2d8a;--gold:#b8945a;--line:rgba(138,92,192,.25);--card:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden;min-height:100vh}
+.script{font-family:'Great Vibes',cursive;font-weight:400}
+img{display:block;max-width:100%}
+.blend{mix-blend-mode:multiply}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Musiqi -->
+<style>
+#musicBtn{position:fixed;right:16px;bottom:18px;z-index:80;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(91,45,138,.25);display:none;align-items:center;justify-content:center;cursor:pointer;color:var(--deep)}
+#musicBtn.show{display:flex}
+#musicBtn svg{width:24px;height:24px}
+#musicBtn.on svg{animation:spin 4s linear infinite}
+#musicBtn .off-line{display:none}
+#musicBtn:not(.on) .off-line{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button id="musicBtn" aria-label="Musiqini aç/bağla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off-line" d="M3 3l18 18"/></svg></button>
+
+<!-- ========== GİRİŞ: kəpənək ========== -->
+<style>
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 40%,#fff 0%,var(--bg) 55%,var(--bg2) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity 1.2s ease,visibility 1.2s}
+#intro.gone{opacity:0;visibility:hidden}
+.bf-stage{position:relative;height:min(74vh,640px);aspect-ratio:634/1294;animation:hover 3.2s ease-in-out infinite}
+.bf-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#intro.fly .bf-stage{animation:none}
+#intro canvas{position:fixed;left:0;top:0;pointer-events:none}
+#intro.fly .bf-img{opacity:0}
+.bf-img.fade{transition:opacity 1.6s ease}
+.hint{margin-top:18px;font-size:1.25rem;letter-spacing:.06em;color:#2a1240;font-weight:700;animation:pulse 2.2s ease-in-out infinite;text-align:center;padding:0 20px}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+#intro.fly .hint{opacity:0;animation:none;transition:opacity .4s}
+.invited{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) scale(.85);text-align:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease 1.9s,transform 1.5s ease 1.9s}
+.invited .script{font-size:clamp(3.4rem,15vw,6rem);color:var(--deep);text-shadow:0 2px 18px rgba(138,92,192,.25)}
+.invited small{display:block;font-size:1.15rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:4px}
+#intro.fly .invited{opacity:1;transform:translateY(-50%) scale(1)}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+</style>
+<div id="intro" role="button" aria-label="Dəvətnaməni açmaq üçün toxunun" tabindex="0">
+  <div class="bf-stage">
+    <img class="bf-img blend" id="bfImg" src="img/butterfly.webp" alt="Bənövşəyi kəpənək və çiçəklər">
+  </div>
+  <p class="hint">Dəvətnaməni açmaq üçün kəpənəyə toxunun</p>
+  <div class="invited"><small>Ad günümə</small><div class="script">Dəvətlisiniz</div></div>
+</div>
+
+<!-- ========== ƏSAS SƏHİFƏ ========== -->
+<style>
+main{opacity:0;transition:opacity 1.4s ease;position:relative;z-index:1}
+main.show{opacity:1}
+section{max-width:560px;margin:0 auto;padding:0 24px;text-align:center;position:relative}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity 1s ease,transform 1s ease}
+.reveal.in{opacity:1;transform:none}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);margin:22px auto}
+.orn::before,.orn::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{transform:scaleX(-1)}
+h2.title{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.8rem;color:var(--deep);margin-bottom:6px}
+.sub{font-size:.95rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.bg-bf{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.bg-bf span{position:absolute;bottom:-90px;width:var(--sz,52px);opacity:.92;animation:drift linear infinite}
+.bg-bf span.left{transform:scaleX(-1)}
+.bg-bf span i{display:block;animation:path var(--d,20s) ease-in-out infinite}
+.bg-bf .cbf{pointer-events:auto;cursor:pointer}
+.confetti{position:fixed;left:0;top:0;pointer-events:none;z-index:70;border-radius:2px}
+.cbf{display:block;width:100%;transform-origin:78% 62%;animation:wing .32s ease-in-out infinite alternate;filter:drop-shadow(0 4px 8px rgba(138,92,192,.35))}
+@keyframes wing{from{transform:scaleX(1) skewY(0)}to{transform:scaleX(.45) skewY(-6deg)}}
+@keyframes drift{0%{translate:0 0}100%{translate:var(--dx,30vw) calc(-100vh - 140px)}}
+@keyframes path{0%,100%{transform:translate(0,0) rotate(-6deg)}25%{transform:translate(28px,-20px) rotate(4deg)}50%{transform:translate(-18px,10px) rotate(-10deg)}75%{transform:translate(22px,14px) rotate(6deg)}}
+</style>
+<div class="bg-bf" id="bgbf"></div>
+<main id="main">
+
+<!-- Hero: salxım çiçəklər + ad -->
+<style>
+.hero{max-width:none;padding:0;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.wis-wrap{width:100%;max-width:760px;margin:0 auto;overflow:hidden}
+.wis{width:100%;transform-origin:50% 0;transform:translateY(-100%);transition:transform 2.2s cubic-bezier(.2,.8,.2,1)}
+main.show .wis{transform:translateY(0);animation:sway 6s ease-in-out 2.2s infinite}
+@keyframes sway{0%,100%{transform:rotate(0) scaleY(1)}50%{transform:rotate(.6deg) scaleY(1.02)}}
+.hero-text{padding:10px 24px 40px;text-align:center}
+.hero .pre{font-size:1rem;letter-spacing:.35em;text-transform:uppercase;color:var(--soft)}
+.name{font-family:'Ballet',cursive;font-weight:400;font-size:clamp(4rem,19vw,7rem);line-height:1.25;color:var(--deep);margin:10px 0 0;text-shadow:0 4px 24px rgba(138,92,192,.22)}
+.age{display:inline-flex;align-items:baseline;gap:10px;margin-top:4px}
+.age{font-family:'Ballet',cursive}
+.age b{font-family:'Ballet',cursive;font-size:clamp(4.4rem,20vw,6.5rem);font-weight:400;color:var(--deep);line-height:1.2;text-shadow:0 3px 14px rgba(138,92,192,.25)}
+.age span{font-family:'Ballet',cursive;font-size:3.2rem;color:var(--deep);line-height:1.2}
+.scroll-cue{margin-top:34px;font-size:1.1rem;font-weight:700;letter-spacing:.18em;color:var(--deep)}
+.scroll-cue::after{content:"";display:block;width:1px;height:38px;margin:10px auto 0;width:2px;background:linear-gradient(var(--deep),transparent);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+</style>
+<section class="hero">
+  <div class="wis-wrap"><img class="wis blend" src="img/wisteria.webp" alt="Bənövşəyi salxım çiçəklər"></div>
+  <div class="hero-text">
+    <h1 class="name reveal">Xəyalə</h1>
+    <p class="scroll-cue reveal">aşağı sürüşdürün</p>
+  </div>
+</section>
+
+<!-- Dəvət mesajı -->
+<style>
+.msg p{font-size:1.32rem;line-height:1.75;color:var(--ink)}
+.msg p+p{margin-top:14px}
+.msg em{color:var(--deep)}
+</style>
+<section class="msg">
+  <div class="orn reveal">✦</div>
+  <h2 class="title reveal">Əziz qonaqlar</h2>
+  <p class="reveal">Daha bir yaş, daha bir arzu, daha çox xatirə… <em>yeni yaşım</em> qapını döyür və mən bu günü ən çox sevdiyim insanlarsız təsəvvür edə bilmirəm <span class="emo">💜</span></p>
+  <p class="reveal">Siz mənim həyatımın ən gözəl hissəsisiniz. Gəlin, bu axşam bir yerdə gülək, rəqs edək, şəkil çəkdirək və ilin ən şirin xatirəsini birlikdə yaradaq.</p>
+  <p class="reveal">Sizi səbirsizliklə gözləyirəm!</p>
+  <div class="orn reveal">✦</div>
+</section>
+
+<!-- Şarlar → təqvim + geri sayım -->
+<style>
+.date-sec{padding-top:20px;padding-bottom:30px}
+.balloon-box{position:relative;cursor:pointer;width:min(64vw,270px);margin:10px auto 0}
+.bb-wrap{animation:bob 4s ease-in-out infinite}
+.bb-wrap img{width:100%;transform-origin:50% 50%;animation:softwing 1.1s ease-in-out infinite alternate}
+@keyframes softwing{from{transform:scaleX(1)}to{transform:scaleX(.78)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+.balloon-box.fly .bb-wrap{animation:bfup 2.4s cubic-bezier(.45,0,.6,.5) forwards}
+.balloon-box.fly .bb-wrap img{animation:fwing .16s ease-in-out infinite alternate}
+@keyframes fwing{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
+@keyframes bfup{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(4vw,-6vh) rotate(-8deg)}60%{transform:translate(18vw,-45vh) rotate(-14deg) scale(.7)}100%{transform:translate(40vw,-120vh) rotate(-18deg) scale(.4);opacity:0}}
+.mini-bf{position:fixed;left:0;top:0;pointer-events:none;z-index:65}
+.mini-bf img{display:block;width:100%;transform-origin:78% 62%;animation:wing .2s ease-in-out infinite alternate;filter:drop-shadow(0 3px 6px rgba(138,92,192,.35))}
+.b-hint{color:#2a1240;font-weight:700;font-size:1.2rem;letter-spacing:.03em;margin-top:6px;animation:pulse 2.2s ease-in-out infinite}
+.balloon-box.fly + .b-hint{opacity:0;animation:none;transition:opacity .3s}
+.date-reveal{max-height:0;opacity:0;overflow:hidden;transition:max-height 1.6s ease,opacity 1.2s ease .3s}
+.date-reveal.open{max-height:1200px;opacity:1}
+.cal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 18px;margin:8px auto 0;max-width:380px;box-shadow:0 12px 40px rgba(91,45,138,.10);backdrop-filter:blur(4px)}
+.cal-wis{position:absolute;top:-58px;right:-10px;width:30%;max-width:120px;pointer-events:none;transform-origin:70% 0;animation:sway2 5s ease-in-out infinite;z-index:2;filter:drop-shadow(0 6px 10px rgba(91,45,138,.15))}
+@keyframes sway2{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg)}}
+.cal-head{font-size:1.5rem;font-weight:600;color:var(--deep);letter-spacing:.08em}
+.cal-head small{display:block;font-size:.85rem;letter-spacing:.3em;color:var(--gold);font-weight:500}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.cal-grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.08rem;color:var(--ink);position:relative}
+.cal-grid .wd{font-size:.82rem;color:var(--soft);font-weight:600;aspect-ratio:auto;padding-bottom:4px}
+.cal-grid .day-on{color:#fff;font-weight:600;z-index:0}
+.cal-grid .day-on::before{content:"";position:absolute;inset:-2px;z-index:-1;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238a5cc0' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+.date-line{margin-top:20px;font-size:1.6rem;font-weight:700;color:#3a1660;letter-spacing:.02em}
+.date-line b{font-weight:700}
+.date-line b{font-weight:600}
+.cd{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.cd div{min-width:68px;padding:12px 6px 8px;background:linear-gradient(160deg,#fff,var(--bg2));border:1px solid var(--line);border-radius:14px}
+.cd b{display:block;font-size:2rem;font-weight:600;color:var(--deep);line-height:1}
+.cd span{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.cd-label{margin-top:22px;font-style:italic;color:var(--soft);font-size:1.1rem}
+</style>
+<section class="date-sec">
+  <div class="balloon-box reveal" id="balloons" role="button" tabindex="0" aria-label="Tarixi görmək üçün kəpənəyə toxunun">
+    <div class="bb-wrap"><img src="img/watercolor-bf.webp" alt="Bənövşəyi kəpənək"></div>
+  </div>
+  <p class="b-hint">Tarixi öyrənmək üçün kəpənəyə toxunun</p>
+  <div class="date-reveal" id="dateReveal">
+    <div class="cal">
+      <div class="cal-head" id="calHead"></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <p class="date-line" id="dateLine"></p>
+    <p class="cd-label">Doğum günümə qalan vaxt</p>
+    <div class="cd" id="cd">
+      <div><b id="cdD">0</b><span>gün</span></div>
+      <div><b id="cdH">0</b><span>saat</span></div>
+      <div><b id="cdM">0</b><span>dəqiqə</span></div>
+      <div><b id="cdS">0</b><span>saniyə</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Məkan -->
+<style>
+.venue{padding-top:30px;padding-bottom:20px}
+.venue-card{display:flex;align-items:center;gap:4%;margin:0 -10px;font-size:clamp(12px,3.8vw,19px)}
+.castle{width:52%;flex:none;transform-origin:50% 100%;animation:castle 5s ease-in-out infinite}
+@keyframes castle{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.venue-info{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.venue-label{font-size:.85em;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.venue-btns{display:flex;flex-direction:column;gap:.55em;margin-top:1em;align-items:stretch;width:100%;max-width:12em}
+.vbtn{justify-content:center}
+.vbtn{display:inline-flex;align-items:center;gap:.35em;padding:.5em .9em;border-radius:30px;background:linear-gradient(135deg,var(--accent),var(--deep));color:#fff;text-decoration:none;font-size:.95em;font-weight:600;box-shadow:0 4px 12px rgba(91,45,138,.25)}
+.vbtn svg{width:1.1em;height:1.1em}
+.venue-name{font-size:1.75em;font-weight:700;color:var(--deep);line-height:1.15;margin-top:.2em}
+
+.btn{display:inline-block;margin-top:18px;padding:12px 30px;border-radius:40px;border:none;background:linear-gradient(135deg,var(--accent),var(--deep));color:#fff;font-family:inherit;font-size:1.1rem;letter-spacing:.06em;text-decoration:none;cursor:pointer;box-shadow:0 8px 22px rgba(91,45,138,.25);transition:transform .2s}
+.btn:active{transform:scale(.97)}
+</style>
+<section class="venue">
+  <div class="orn reveal">✦</div>
+  <h2 class="title reveal">Məkan</h2>
+  <div class="venue-card reveal">
+    <img class="castle" src="img/castle.webp" alt="Bənövşəyi qəsr">
+    <div class="venue-info">
+      <p class="venue-label">Restoran</p>
+      <p class="venue-name" id="venueName"></p>
+      <div class="venue-btns">
+        <a class="vbtn" id="mapBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Google Maps</a>
+        <a class="vbtn" id="wazeBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15c-1-1-1.5-3-1-5 1-4.5 5-7 9.5-7S20 6 20.5 10c.5 4-2.5 7-6.5 7.5H9.5"/><circle cx="8" cy="19" r="1.8"/><circle cx="16" cy="19" r="1.8"/><circle cx="10" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg>Waze</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dress code -->
+<style>
+.dress{padding-top:30px;padding-bottom:10px}
+.dress-card{background:linear-gradient(160deg,#fff,var(--bg2));border:1px dashed var(--accent);border-radius:22px;padding:26px 22px}
+.dress-emoji{font-size:2.4rem;line-height:1;margin-bottom:10px}
+.dress-card p{font-size:1.25rem;line-height:1.7}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:1.6em;line-height:1;vertical-align:-0.18em;margin-left:4px}
+.dress-img{width:100%;margin-top:16px;border-radius:14px;background:#fff}
+.dress-card .colors{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.dress-card .colors i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:block}
+</style>
+<section class="dress">
+  <div class="orn reveal">✦</div>
+  <h2 class="title reveal">Dress code</h2>
+  <div class="dress-card reveal">
+    <p>Kiçik bir xahişim var <span class="emo">🙈</span><br>O gün <b>qara rəngi</b> evdə qoyaq <span class="emo">🖤🙅‍♀️</span></p>
+    <img class="dress-img" src="img/dresses.webp" alt="Rəngli axşam donları nümunələri">
+  </div>
+</section>
+
+<!-- Mesaj bölməsi -->
+<style>
+.wish{padding-top:30px;padding-bottom:20px}
+.wish p.lead{font-size:1.2rem;color:var(--soft);margin-bottom:16px}
+.wish form{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 20px;text-align:left;box-shadow:0 12px 40px rgba(91,45,138,.08)}
+.wish label{display:block;font-size:1rem;color:var(--soft);margin:12px 0 6px;letter-spacing:.04em}
+.wish input[type=text],.wish textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:1.12rem;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.wish input[type=text]:focus,.wish textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,92,192,.15)}
+.wish textarea{min-height:110px;resize:vertical}
+.att{display:flex;gap:10px}
+.att label{flex:1;margin:0;cursor:pointer}
+.att input{position:absolute;opacity:0}
+.att span{display:block;text-align:center;padding:11px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:1.05rem;transition:all .2s}
+.att input:checked+span{background:linear-gradient(135deg,var(--accent),var(--deep));color:#fff;border-color:transparent}
+.wish .btn{display:block;width:100%;margin-top:20px}
+.form-note{text-align:center;margin-top:12px;font-size:1.05rem;color:var(--deep);min-height:1.4em}
+</style>
+<section class="wish">
+  <div class="orn reveal">✦</div>
+  <h2 class="title reveal">Mesajınız</h2>
+  <p class="lead reveal">İştirakınızı təsdiqləyin və arzunuzu yazın</p>
+  <form id="wishForm" class="reveal" novalidate>
+    <label for="wName">Adınız</label>
+    <input type="text" id="wName" placeholder="Ad, soyad" autocomplete="name">
+    <label>İştirak</label>
+    <div class="att">
+      <label><input type="radio" name="att" value="Gələcəyəm" checked><span>Gələcəyəm</span></label>
+      <label><input type="radio" name="att" value="Gələ bilməyəcəyəm"><span>Gələ bilməyəcəyəm</span></label>
+    </div>
+    <label for="wMsg">Mesajınız</label>
+    <textarea id="wMsg" placeholder="Təbrik və arzularınız..."></textarea>
+    <button class="btn" type="submit">Göndər</button>
+    <p class="form-note" id="formNote"></p>
+    <a id="waLink" href="#" target="_blank" rel="noopener" hidden></a>
+  </form>
+</section>
+
+<!-- Təşəkkür -->
+<style>
+.thanks{padding:40px 24px 30px}
+.thanks p{font-size:1.3rem;line-height:1.75}
+.thanks .sign{font-size:3rem;color:var(--deep);margin-top:14px}
+.thanks .bfs{display:flex;justify-content:center;gap:18px;margin-top:6px}
+.thanks .bfs{align-items:flex-end}
+.thanks .bfs .cbf{width:44px;animation-duration:.4s}
+.thanks .bfs .cbf:nth-child(2){width:62px;animation-delay:.15s}
+.thanks .bfs .cbf:nth-child(3){animation-delay:.08s}
+</style>
+<section class="thanks">
+  <div class="orn reveal">✦</div>
+  <h2 class="title reveal">Təşəkkür edirəm</h2>
+  <p class="reveal">Dəvətimi qəbul edib bu gözəl günü mənimlə bölüşəcəyiniz üçün ürəkdən minnətdaram. Sizin varlığınız doğum günümü daha da xüsusi edəcək.</p>
+  <p class="sign script reveal">Sevgilərlə, Xəyalə</p>
+</section>
+
+<!-- Devetify -->
+<style>
+.devetify{padding:30px 0 40px;text-align:center}
+.devetify a{display:inline-flex;align-items:center;gap:8px;color:var(--soft);text-decoration:none;font-size:1.05rem;letter-spacing:.08em;opacity:.85}
+.devetify svg{width:22px;height:22px}
+</style>
+<footer class="devetify">
+  <a href="https://www.instagram.com/devetify?vrfl=MTlnbnp5NzNzdHkweA==" target="_blank" rel="noopener" aria-label="Devetify Instagram">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+    <span>Devetify</span>
+  </a>
+</footer>
+
+</main>
+
+<script>
+/* ====== Məlumatlar (lazım olanda burada dəyişin) ====== */
+const EVENT = {
+  date: '2026-12-24',
+  time: '',              // məs. '19:00' — boşdursa geri sayım günün başlanğıcına qədərdir
+  venueName: 'Luxury Life Restaurant',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Luxury+Life+Restaurant+Baku',
+  wazeUrl: 'https://waze.com/ul?q=Luxury%20Life%20Restaurant%20Baku&navigate=yes',
+  hostWhatsApp: ''       // məs. '994501234567' — boşdursa WhatsApp-da kontakt seçimi açılır
+};
+
+/* ====== Kiçik kəpənək SVG ====== */
+function bfSVG(c1,c2){return `<svg viewBox="0 0 40 40"><path d="M20 20 C14 6 2 6 4 16 C5 22 13 23 20 20Z" fill="${c1}"/><path d="M20 20 C26 6 38 6 36 16 C35 22 27 23 20 20Z" fill="${c1}"/><path d="M20 21 C14 24 8 32 13 34 C17 35 19 28 20 21Z" fill="${c2}"/><path d="M20 21 C26 24 32 32 27 34 C23 35 21 28 20 21Z" fill="${c2}"/><rect x="19.2" y="13" width="1.6" height="15" rx=".8" fill="#4a2a6b"/></svg>`}
+const COLS=[['#9b6fd0','#c9a8ec'],['#7b4fa8','#b48ee0'],['#b58ae0','#e0c8f7'],['#8a5cc0','#d4b6f2']];
+
+/* ====== Giriş ====== */
+const intro=document.getElementById('intro'), main=document.getElementById('main');
+let opened=false;
+function openInvite(){
+  if(opened) return; opened=true;
+  playMusic(); musicBtn.classList.add('show');
+  dustAway();
+  setTimeout(()=>{intro.classList.add('gone');main.classList.add('show');startReveal();},4300);
+}
+/* ====== Musiqi ====== */
+const bgm=document.getElementById('bgm'), musicBtn=document.getElementById('musicBtn');
+function playMusic(){bgm.volume=.7;const p=bgm.play();if(p&&p.then)p.then(()=>musicBtn.classList.add('on')).catch(()=>musicBtn.classList.remove('on'));}
+musicBtn.addEventListener('click',()=>{if(bgm.paused)playMusic();else{bgm.pause();musicBtn.classList.remove('on');}});
+
+/* ====== Toz dənəcikləri kimi sovrulma ====== */
+function dustAway(){
+  const img=document.getElementById('bfImg'), stage=img.parentNode;
+  const sr=stage.getBoundingClientRect(), SW=stage.clientWidth, SH=stage.clientHeight, W=window.innerWidth, H=window.innerHeight;
+  // şəklin konteynerdə real ölçüsü (object-fit: contain)
+  const r=Math.min(SW/img.naturalWidth,SH/img.naturalHeight), iw=img.naturalWidth*r, ih=img.naturalHeight*r, ox=sr.left+(SW-iw)/2, oy=sr.top+(SH-ih)/2;
+  const cv=document.createElement('canvas'), dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px'; cv.className='blend';
+  const ctx=cv.getContext('2d');
+  let data;
+  try{
+    const t=document.createElement('canvas'); t.width=Math.round(iw); t.height=Math.round(ih);
+    const tc=t.getContext('2d'); tc.drawImage(img,0,0,t.width,t.height);
+    data=tc.getImageData(0,0,t.width,t.height);
+  }catch(e){ img.classList.add('fade'); intro.classList.add('fly'); return; }
+  const step=W<360?3:3, P=[], dw=data.width, dh=data.height, d=data.data;
+  for(let y=0;y<dh;y+=step) for(let x=0;x<dw;x+=step){
+    const i=(y*dw+x)*4, R=d[i],G=d[i+1],B=d[i+2];
+    if(R>232&&G>232&&B>232) continue; // ağ fon
+    const sweep=(x/dw)*0.4+(y/dh)*0.6; // yuxarı-soldan başlayır
+    P.push({x:ox+x,y:oy+y,c:`rgb(${R},${G},${B})`,dl:sweep*1100+Math.random()*450,vx:0.6+Math.random()*2.6,vy:-(0.3+Math.random()*1.8),w:Math.random()*6.28,s:step*(0.7+Math.random()*0.6)});
+  }
+  intro.appendChild(cv);
+  intro.classList.add('fly'); // şəkil gizlənir, kanvas eyni görüntünü göstərir
+  const t0=performance.now(), LIFE=1500;
+  (function frame(now){
+    const el=now-t0; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    let alive=0;
+    for(const p of P){
+      const t=el-p.dl;
+      if(t<0){ctx.globalAlpha=1;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,step,step);alive++;continue;}
+      if(t>LIFE) continue;
+      alive++;
+      const k=t/LIFE, e=k*k;
+      const x=p.x+p.vx*t*0.09+Math.sin(p.w+t*0.006)*8*k, y=p.y+p.vy*t*0.07-e*40;
+      ctx.globalAlpha=1-k; ctx.fillStyle=p.c;
+      const sz=p.s*(1-k*0.6); ctx.fillRect(x,y,sz,sz);
+    }
+    if(alive) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
+intro.addEventListener('click',openInvite);
+intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInvite();}});
+
+/* ====== Kəpənəyə toxunanda konfetti ====== */
+const CONF=['#8a5cc0','#b58ae0','#e0c8f7','#d4a5e8','#b8945a','#f3d9e8','#ffffff','#6a3aa0'];
+function confetti(x,y){
+  for(let i=0;i<46;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    const sz=5+Math.random()*7, round=Math.random()<.35;
+    c.style.cssText=`width:${sz}px;height:${round?sz:sz*.45}px;background:${CONF[i%CONF.length]};border-radius:${round?'50%':'2px'};left:${x}px;top:${y}px;box-shadow:0 0 2px rgba(0,0,0,.08)`;
+    document.body.appendChild(c);
+    const ang=Math.random()*Math.PI*2, sp=60+Math.random()*130;
+    const dx=Math.cos(ang)*sp, dy=Math.sin(ang)*sp-70;
+    c.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*540}deg)`,opacity:1,offset:.45},{transform:`translate(${dx*1.25}px,${dy+170+Math.random()*90}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'}).onfinish=()=>c.remove();
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.cbf'); if(!b) return;
+  confetti(e.clientX,e.clientY);
+});
+
+/* ====== Görünəndə açılma ====== */
+function startReveal(){
+  const els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+  els.forEach((e,i)=>{e.style.transitionDelay=(e.closest('.hero')?(1.2+i*.25):0)+'s';io.observe(e);});
+}
+
+/* ====== Fon kəpənəkləri ====== */
+function startBg(){
+  const box=document.getElementById('bgbf');
+  for(let i=0;i<5;i++){
+    const s=document.createElement('span'), left=Math.random()<.4;
+    if(left) s.className='left';
+    s.innerHTML='<i><img class="cbf" src="img/crystal-bf.webp" alt=""></i>';
+    s.style.left=(left?30+Math.random()*65:-5+Math.random()*60)+'%';
+    s.style.setProperty('--sz',(30+Math.random()*22)+'px');
+    s.style.setProperty('--dx',(left?-1:1)*(10+Math.random()*30)+'vw');
+    s.style.setProperty('--d',(6+Math.random()*6)+'s');
+    s.style.animationDuration=(14+Math.random()*10)+'s';
+    s.style.animationDelay=(-Math.random()*18)+'s';
+    s.querySelector('.cbf').style.animationDelay=(-Math.random())+'s';
+    box.appendChild(s);
+  }
+}
+
+/* ====== Təqvim ====== */
+const AYLAR=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const GUNLER=['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'];
+(function buildCal(){
+  const [y,mo,d]=EVENT.date.split('-').map(Number);
+  document.getElementById('calHead').innerHTML=`<small>${y}</small>${AYLAR[mo-1]}`;
+  let h=['B.e','Ç.a','Ç','C.a','C','Ş','B'].map(w=>`<div class="wd">${w}</div>`).join('');
+  const first=(new Date(y,mo-1,1).getDay()+6)%7, days=new Date(y,mo,0).getDate();
+  for(let i=0;i<first;i++) h+='<div></div>';
+  for(let i=1;i<=days;i++) h+=`<div class="${i===d?'day-on':''}">${i}</div>`;
+  document.getElementById('calGrid').innerHTML=h;
+  const wd=GUNLER[new Date(y,mo-1,d).getDay()];
+  document.getElementById('dateLine').innerHTML=`<b>${d} ${AYLAR[mo-1]} ${y}</b>, ${wd.toLowerCase()}${EVENT.time?' · saat '+EVENT.time:''}`;
+})();
+
+/* ====== Kəpənək → kiçik kəpənəklər → tarix ====== */
+function miniButterflies(el){
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  for(let i=0;i<16;i++){
+    const m=document.createElement('div'); m.className='mini-bf';
+    const sz=22+Math.random()*26, flip=Math.random()<.5;
+    m.style.width=sz+'px'; m.innerHTML='<img src="img/crystal-bf.webp" alt="">';
+    m.querySelector('img').style.animationDelay=(-Math.random()*.2)+'s';
+    document.body.appendChild(m);
+    const ang=-Math.PI/2+(Math.random()-.5)*Math.PI*1.4, dist=innerHeight*(.5+Math.random()*.6);
+    const dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist, sx=flip?-1:1, mx=(Math.random()-.5)*120;
+    m.animate([
+      {transform:`translate(${cx}px,${cy}px) scale(${sx*.2},.2)`,opacity:0},
+      {transform:`translate(${cx+dx*.3+mx}px,${cy+dy*.3}px) scale(${sx},1) rotate(${(Math.random()-.5)*30}deg)`,opacity:1,offset:.25},
+      {transform:`translate(${cx+dx*.65-mx}px,${cy+dy*.65}px) scale(${sx},1) rotate(${(Math.random()-.5)*30}deg)`,opacity:1,offset:.6},
+      {transform:`translate(${cx+dx}px,${cy+dy}px) scale(${sx*.8},.8)`,opacity:0}
+    ],{duration:2800+Math.random()*1800,delay:150+Math.random()*500,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>m.remove();
+  }
+}
+const balloons=document.getElementById('balloons'), dateReveal=document.getElementById('dateReveal');
+let bDone=false;
+function releaseBalloons(){
+  if(bDone) return; bDone=true;
+  balloons.classList.add('fly'); miniButterflies(balloons); setTimeout(startBg,1200);
+  setTimeout(()=>{balloons.style.height=balloons.offsetHeight+'px';balloons.style.transition='height 1s ease';requestAnimationFrame(()=>{balloons.style.height='0px';});dateReveal.classList.add('open');},900);
+}
+balloons.addEventListener('click',releaseBalloons);
+balloons.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();releaseBalloons();}});
+
+/* ====== Geri sayım ====== */
+const target=new Date(`${EVENT.date}T${EVENT.time||'00:00'}:00+04:00`).getTime();
+const pad=n=>String(n).padStart(2,'0');
+function tick(){
+  let t=Math.max(0,target-Date.now());
+  const d=Math.floor(t/864e5);t-=d*864e5;const h=Math.floor(t/36e5);t-=h*36e5;const m=Math.floor(t/6e4);const s=Math.floor((t-m*6e4)/1e3);
+  cdD.textContent=d;cdH.textContent=pad(h);cdM.textContent=pad(m);cdS.textContent=pad(s);
+}
+tick();setInterval(tick,1000);
+
+/* ====== Məkan ====== */
+(function(){
+  venueName.textContent=EVENT.venueName;
+  mapBtn.href=EVENT.mapUrl; wazeBtn.href=EVENT.wazeUrl;
+})();
+
+/* ====== Mesaj → WhatsApp ====== */
+document.getElementById('wishForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=wName.value.trim(), msg=wMsg.value.trim(), att=document.querySelector('input[name=att]:checked').value;
+  if(!name){formNote.textContent='Zəhmət olmasa adınızı yazın';wName.focus();return;}
+  const text=`Xəyalənin ad günü dəvətnaməsi\nAd: ${name}\nİştirak: ${att}${msg?'\nMesaj: '+msg:''}`;
+  const url=(EVENT.hostWhatsApp?`https://wa.me/${EVENT.hostWhatsApp}`:'https://wa.me/')+'?text='+encodeURIComponent(text);
+  waLink.href=url; waLink.click();
+  formNote.textContent='Təşəkkür edirik! Mesajı WhatsApp-da göndərin 💜';
+});
+</script>
+</body>
+</html>
